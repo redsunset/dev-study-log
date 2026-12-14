@@ -5,6 +5,7 @@ import { STATUS_LABELS } from '../../viewmodels/useStudyLogViewModel'
 defineProps<{
   logs: StudyLog[]
   selectedId: string | null
+  bookmarkedIds: string[]
 }>()
 
 const emit = defineEmits<{
@@ -26,8 +27,18 @@ const emit = defineEmits<{
     >
       <div class="log-card-meta">
         <span class="category-badge">{{ log.category }}</span>
-        <span class="status-badge" :data-status="log.status">
-          {{ STATUS_LABELS[log.status] }}
+        <span class="log-card-badges">
+          <span
+            v-if="bookmarkedIds.includes(log.id)"
+            class="bookmark-star"
+            title="북마크됨"
+            aria-label="북마크됨"
+          >
+            ★
+          </span>
+          <span class="status-badge" :data-status="log.status">
+            {{ STATUS_LABELS[log.status] }}
+          </span>
         </span>
       </div>
       <h3 class="log-card-title">{{ log.title }}</h3>

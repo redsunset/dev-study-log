@@ -1,8 +1,10 @@
 import { computed, ref, watch } from 'vue'
 import { loadStudyLogs, type StudyLog, type StudyStatus } from '../models/studyLog'
 import {
+  loadBookmarks,
   loadStatusOverrides,
   loadTheme,
+  saveBookmarks,
   saveStatusOverrides,
   saveTheme,
   type ThemeMode,
@@ -18,12 +20,14 @@ export function useStudyLogViewModel() {
   // --- Model data ---
   const baseLogs = ref<StudyLog[]>(loadStudyLogs())
   const statusOverrides = ref<Record<string, StudyStatus>>(loadStatusOverrides())
+  const bookmarkedIds = ref<string[]>(loadBookmarks())
 
   // --- UI / Filter State ---
   const searchQuery = ref('')
   const selectedCategory = ref<string>('ALL')
   const selectedTag = ref<string | null>(null)
   const selectedStatus = ref<StudyStatus | 'ALL'>('ALL')
+  const onlyBookmarked = ref<boolean>(false)
   const selectedLogId = ref<string | null>(baseLogs.value[0]?.id ?? null)
   const theme = ref<ThemeMode>(loadTheme())
 
@@ -59,6 +63,9 @@ export function useStudyLogViewModel() {
         return false
       }
       if (selectedStatus.value !== 'ALL' && log.status !== selectedStatus.value) {
+        return false
+      }
+      if (onlyBookmarked.value && !bookmarkedIds.value.includes(log.id)) {
         return false
       }
       if (q) {
@@ -107,11 +114,25 @@ export function useStudyLogViewModel() {
     selectedTag.value = selectedTag.value === tag ? null : tag
   }
 
+  function toggleBookmark(id: string) {
+    if (bookmarkedIds.value.includes(id)) {
+      bookmarkedIds.value = bookmarkedIds.value.filter((item) => item !== id)
+    } else {
+      bookmarkedIds.value = [...bookmarkedIds.value, id]
+    }
+    saveBookmarks(bookmarkedIds.value)
+  }
+
+  function toggleOnlyBookmarked() {
+    onlyBookmarked.value = !onlyBookmarked.value
+  }
+
   function resetFilters() {
     searchQuery.value = ''
     selectedCategory.value = 'ALL'
     selectedTag.value = null
     selectedStatus.value = 'ALL'
+    onlyBookmarked.value = false
   }
 
   function toggleTheme() {
@@ -134,6 +155,8 @@ export function useStudyLogViewModel() {
     selectedCategory,
     selectedTag,
     selectedStatus,
+    bookmarkedIds,
+    onlyBookmarked,
     theme,
 
     // Computed
@@ -148,6 +171,8 @@ export function useStudyLogViewModel() {
     selectLog,
     setStatus,
     toggleTag,
+    toggleBookmark,
+    toggleOnlyBookmarked,
     resetFilters,
     toggleTheme,
   }

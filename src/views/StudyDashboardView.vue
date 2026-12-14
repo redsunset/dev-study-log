@@ -69,9 +69,12 @@ const activeTab = ref<'logs' | 'guide'>('logs')
           v-model:selected-category="vm.selectedCategory.value"
           v-model:selected-status="vm.selectedStatus.value"
           :selected-tag="vm.selectedTag.value"
+          :only-bookmarked="vm.onlyBookmarked.value"
+          :bookmark-count="vm.bookmarkedIds.value.length"
           :categories="vm.categories.value"
           :tags="vm.allTags.value"
           @toggle-tag="vm.toggleTag"
+          @toggle-only-bookmarked="vm.toggleOnlyBookmarked"
           @reset="vm.resetFilters"
         />
 
@@ -79,13 +82,16 @@ const activeTab = ref<'logs' | 'guide'>('logs')
           <StudyLogList
             :logs="vm.filteredLogs.value"
             :selected-id="vm.selectedLog.value?.id ?? null"
+            :bookmarked-ids="vm.bookmarkedIds.value"
             @select="vm.selectLog"
           />
 
           <StudyLogDetail
             :log="vm.selectedLog.value"
+            :is-bookmarked="Boolean(vm.selectedLog.value && vm.bookmarkedIds.value.includes(vm.selectedLog.value.id))"
             @change-status="vm.setStatus"
             @select-tag="vm.toggleTag"
+            @toggle-bookmark="vm.toggleBookmark"
           />
         </section>
       </template>

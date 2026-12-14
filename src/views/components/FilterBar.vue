@@ -7,6 +7,8 @@ defineProps<{
   selectedCategory: string
   selectedTag: string | null
   selectedStatus: StudyStatus | 'ALL'
+  onlyBookmarked: boolean
+  bookmarkCount: number
   categories: string[]
   tags: string[]
 }>()
@@ -16,6 +18,7 @@ const emit = defineEmits<{
   'update:selectedCategory': [value: string]
   'update:selectedStatus': [value: StudyStatus | 'ALL']
   toggleTag: [tag: string]
+  toggleOnlyBookmarked: []
   reset: []
 }>()
 
@@ -54,6 +57,16 @@ const statusOptions: Array<StudyStatus | 'ALL'> = ['ALL', 'learning', 'reviewing
           {{ st === 'ALL' ? '전체 상태' : STATUS_LABELS[st] }}
         </option>
       </select>
+
+      <button
+        type="button"
+        class="btn-ghost bookmark-filter-btn"
+        :class="{ active: onlyBookmarked }"
+        :aria-pressed="onlyBookmarked"
+        @click="emit('toggleOnlyBookmarked')"
+      >
+        {{ onlyBookmarked ? '★' : '☆' }} 북마크 ({{ bookmarkCount }})
+      </button>
 
       <button type="button" class="btn-ghost" @click="emit('reset')">초기화</button>
     </div>

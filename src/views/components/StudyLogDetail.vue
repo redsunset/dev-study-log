@@ -6,11 +6,13 @@ import { STATUS_LABELS } from '../../viewmodels/useStudyLogViewModel'
 
 const props = defineProps<{
   log: StudyLog | null
+  isBookmarked: boolean
 }>()
 
 const emit = defineEmits<{
   changeStatus: [id: string, status: StudyStatus]
   selectTag: [tag: string]
+  toggleBookmark: [id: string]
 }>()
 
 const renderedHtml = computed(() => {
@@ -29,7 +31,18 @@ const statuses: StudyStatus[] = ['learning', 'reviewing', 'mastered']
       <header class="detail-header">
         <div class="detail-meta">
           <span class="category-badge">{{ log.category }}</span>
-          <time class="detail-date">{{ log.date }}</time>
+          <div class="detail-meta-right">
+            <time class="detail-date">{{ log.date }}</time>
+            <button
+              type="button"
+              class="bookmark-btn"
+              :class="{ active: isBookmarked }"
+              :aria-pressed="isBookmarked"
+              @click="emit('toggleBookmark', log.id)"
+            >
+              {{ isBookmarked ? '★ 북마크됨' : '☆ 북마크' }}
+            </button>
+          </div>
         </div>
 
         <h2 class="detail-title">{{ log.title }}</h2>

@@ -272,6 +272,39 @@ body {
 .status-badge[data-status='reviewing'] { color: var(--amber); border-color: var(--amber); }
 .status-badge[data-status='learning'] { color: var(--sky); border-color: var(--sky); }
 
+.log-card-badges,
+.detail-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bookmark-star {
+  color: var(--amber);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.bookmark-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.bookmark-btn:hover,
+.bookmark-btn.active,
+.bookmark-filter-btn.active {
+  color: var(--amber);
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.12);
+}
+
 .log-card-title {
   margin: 0 0 0.35rem;
   font-size: 1rem;
