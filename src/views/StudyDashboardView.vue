@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { useStudyLogViewModel } from '../viewmodels/useStudyLogViewModel'
+import StatsBar from './components/StatsBar.vue'
+import FilterBar from './components/FilterBar.vue'
+import StudyLogList from './components/StudyLogList.vue'
+import StudyLogDetail from './components/StudyLogDetail.vue'
+
+const vm = useStudyLogViewModel()
+</script>
+
+<template>
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand">
+        <span class="brand-badge">MVVM · Vue 3</span>
+        <h1>dev-study-log</h1>
+      </div>
+
+      <nav class="nav-actions">
+        <a href="https://redsunset.github.io/" class="nav-link">Hub</a>
+        <a href="https://github.com/redsunset/dev-study-log" target="_blank" rel="noreferrer" class="nav-link">
+          GitHub
+        </a>
+        <button type="button" class="btn-ghost" @click="vm.toggleTheme">
+          {{ vm.theme.value === 'dark' ? '☀️ 라이트' : '🌙 다크' }}
+        </button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <StatsBar
+        :total="vm.stats.value.total"
+        :mastered="vm.stats.value.mastered"
+        :reviewing="vm.stats.value.reviewing"
+        :learning="vm.stats.value.learning"
+        :completion-rate="vm.stats.value.completionRate"
+        :tag-count="vm.stats.value.tagCount"
+      />
+
+      <FilterBar
+        v-model:search-query="vm.searchQuery.value"
+        v-model:selected-category="vm.selectedCategory.value"
+        v-model:selected-status="vm.selectedStatus.value"
+        :selected-tag="vm.selectedTag.value"
+        :categories="vm.categories.value"
+        :tags="vm.allTags.value"
+        @toggle-tag="vm.toggleTag"
+        @reset="vm.resetFilters"
+      />
+
+      <section class="workspace-grid">
+        <StudyLogList
+          :logs="vm.filteredLogs.value"
+          :selected-id="vm.selectedLog.value?.id ?? null"
+          @select="vm.selectLog"
+        />
+
+        <StudyLogDetail
+          :log="vm.selectedLog.value"
+          @change-status="vm.setStatus"
+          @select-tag="vm.toggleTag"
+        />
+      </section>
+    </main>
+  </div>
+</template>
