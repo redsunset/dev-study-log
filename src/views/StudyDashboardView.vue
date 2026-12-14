@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useStudyLogViewModel } from '../viewmodels/useStudyLogViewModel'
 import StatsBar from './components/StatsBar.vue'
 import FilterBar from './components/FilterBar.vue'
 import StudyLogList from './components/StudyLogList.vue'
 import StudyLogDetail from './components/StudyLogDetail.vue'
+import UsageGuideView from './UsageGuideView.vue'
 
 const vm = useStudyLogViewModel()
+const activeTab = ref<'logs' | 'guide'>('logs')
 </script>
 
 <template>
@@ -17,6 +20,29 @@ const vm = useStudyLogViewModel()
       </div>
 
       <nav class="nav-actions">
+        <div class="view-tabs" role="tablist" aria-label="화면 전환">
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            :class="{ active: activeTab === 'logs' }"
+            :aria-selected="activeTab === 'logs'"
+            @click="activeTab = 'logs'"
+          >
+            학습 일지
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="tab-btn"
+            :class="{ active: activeTab === 'guide' }"
+            :aria-selected="activeTab === 'guide'"
+            @click="activeTab = 'guide'"
+          >
+            사용 가이드
+          </button>
+        </div>
+
         <a href="https://redsunset.github.io/" class="nav-link">Hub</a>
         <a href="https://github.com/redsunset/dev-study-log" target="_blank" rel="noreferrer" class="nav-link">
           GitHub
@@ -28,39 +54,43 @@ const vm = useStudyLogViewModel()
     </header>
 
     <main class="container">
-      <StatsBar
-        :total="vm.stats.value.total"
-        :mastered="vm.stats.value.mastered"
-        :reviewing="vm.stats.value.reviewing"
-        :learning="vm.stats.value.learning"
-        :completion-rate="vm.stats.value.completionRate"
-        :tag-count="vm.stats.value.tagCount"
-      />
-
-      <FilterBar
-        v-model:search-query="vm.searchQuery.value"
-        v-model:selected-category="vm.selectedCategory.value"
-        v-model:selected-status="vm.selectedStatus.value"
-        :selected-tag="vm.selectedTag.value"
-        :categories="vm.categories.value"
-        :tags="vm.allTags.value"
-        @toggle-tag="vm.toggleTag"
-        @reset="vm.resetFilters"
-      />
-
-      <section class="workspace-grid">
-        <StudyLogList
-          :logs="vm.filteredLogs.value"
-          :selected-id="vm.selectedLog.value?.id ?? null"
-          @select="vm.selectLog"
+      <template v-if="activeTab === 'logs'">
+        <StatsBar
+          :total="vm.stats.value.total"
+          :mastered="vm.stats.value.mastered"
+          :reviewing="vm.stats.value.reviewing"
+          :learning="vm.stats.value.learning"
+          :completion-rate="vm.stats.value.completionRate"
+          :tag-count="vm.stats.value.tagCount"
         />
 
-        <StudyLogDetail
-          :log="vm.selectedLog.value"
-          @change-status="vm.setStatus"
-          @select-tag="vm.toggleTag"
+        <FilterBar
+          v-model:search-query="vm.searchQuery.value"
+          v-model:selected-category="vm.selectedCategory.value"
+          v-model:selected-status="vm.selectedStatus.value"
+          :selected-tag="vm.selectedTag.value"
+          :categories="vm.categories.value"
+          :tags="vm.allTags.value"
+          @toggle-tag="vm.toggleTag"
+          @reset="vm.resetFilters"
         />
-      </section>
+
+        <section class="workspace-grid">
+          <StudyLogList
+            :logs="vm.filteredLogs.value"
+            :selected-id="vm.selectedLog.value?.id ?? null"
+            @select="vm.selectLog"
+          />
+
+          <StudyLogDetail
+            :log="vm.selectedLog.value"
+            @change-status="vm.setStatus"
+            @select-tag="vm.toggleTag"
+          />
+        </section>
+      </template>
+
+      <UsageGuideView v-else />
     </main>
   </div>
 </template>
