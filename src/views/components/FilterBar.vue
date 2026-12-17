@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import type { StudyStatus } from '../../models/studyLog'
 import { STATUS_LABELS } from '../../viewmodels/useStudyLogViewModel'
 
-defineProps<{
+const props = defineProps<{
   searchQuery: string
   selectedCategory: string
   selectedTag: string | null
@@ -23,6 +24,16 @@ const emit = defineEmits<{
 }>()
 
 const statusOptions: Array<StudyStatus | 'ALL'> = ['ALL', 'learning', 'reviewing', 'mastered']
+const isTagsOpen = ref(false)
+
+const hasActiveFilter = computed(
+  () =>
+    props.searchQuery.trim() !== '' ||
+    props.selectedCategory !== 'ALL' ||
+    props.selectedStatus !== 'ALL' ||
+    props.selectedTag !== null ||
+    props.onlyBookmarked,
+)
 </script>
 
 <template>
@@ -68,10 +79,38 @@ const statusOptions: Array<StudyStatus | 'ALL'> = ['ALL', 'learning', 'reviewing
         {{ onlyBookmarked ? '★' : '☆' }} 북마크 ({{ bookmarkCount }})
       </button>
 
-      <button type="button" class="btn-ghost" @click="emit('reset')">초기화</button>
+      <button
+        v-if="tags.length"
+        type="button"
+        class="btn-ghost tag-toggle-btn"
+        :class="{ active: isTagsOpen || selectedTag !== null }"
+        :aria-expanded="isTagsOpen"
+        @click="isTagsOpen = !isTagsOpen"
+      >
+        # 태그 ({{ tags.length }}) {{ isTagsOpen ? '▴' : '▾' }}
+      </button>
+
+      <button
+        v-if="selectedTag"
+        type="button"
+        class="tag-chip active"
+        title="태그 필터 해제"
+        @click="emit('toggleTag', selectedTag)"
+      >
+        #{{ selectedTag }} ×
+      </button>
+
+      <button
+        v-if="hasActiveFilter"
+        type="button"
+        class="btn-ghost btn-reset"
+        @click="emit('reset')"
+      >
+        초기화
+      </button>
     </div>
 
-    <div v-if="tags.length" class="tag-list">
+    <div v-if="tags.length && isTagsOpen" class="tag-list">
       <button
         v-for="tag in tags"
         :key="tag"

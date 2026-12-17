@@ -114,6 +114,14 @@ export function useStudyLogViewModel() {
     selectedTag.value = selectedTag.value === tag ? null : tag
   }
 
+  function selectStatusFilter(status: StudyStatus | 'ALL') {
+    if (status === 'ALL') {
+      selectedStatus.value = 'ALL'
+    } else {
+      selectedStatus.value = selectedStatus.value === status ? 'ALL' : status
+    }
+  }
+
   function toggleBookmark(id: string) {
     if (bookmarkedIds.value.includes(id)) {
       bookmarkedIds.value = bookmarkedIds.value.filter((item) => item !== id)
@@ -170,6 +178,7 @@ export function useStudyLogViewModel() {
     // Commands
     selectLog,
     setStatus,
+    selectStatusFilter,
     toggleTag,
     toggleBookmark,
     toggleOnlyBookmarked,

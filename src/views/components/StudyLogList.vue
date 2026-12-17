@@ -15,6 +15,11 @@ const emit = defineEmits<{
 
 <template>
   <aside class="log-list" aria-label="학습 일지 목록">
+    <div class="log-list-header">
+      <span>학습 일지</span>
+      <span class="log-list-count">{{ logs.length }}건</span>
+    </div>
+
     <p v-if="logs.length === 0" class="empty-state">조건에 맞는 학습 일지가 없습니다.</p>
 
     <button
@@ -42,10 +47,10 @@ const emit = defineEmits<{
         </span>
       </div>
       <h3 class="log-card-title">{{ log.title }}</h3>
-      <p class="log-card-summary">{{ log.summary }}</p>
+      <p v-if="log.summary" class="log-card-summary">{{ log.summary }}</p>
       <div class="log-card-footer">
         <time>{{ log.date }}</time>
-        <span class="card-tags">{{ log.tags.slice(0, 3).map((t) => `#${t}`).join(' ') }}</span>
+        <span class="card-tags">{{ log.tags.slice(0, 2).map((t) => `#${t}`).join(' ') }}</span>
       </div>
     </button>
   </aside>

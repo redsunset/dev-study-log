@@ -9,6 +9,7 @@ import UsageGuideView from './UsageGuideView.vue'
 
 const vm = useStudyLogViewModel()
 const activeTab = ref<'logs' | 'guide'>('logs')
+const isFocusMode = ref(false)
 </script>
 
 <template>
@@ -62,6 +63,8 @@ const activeTab = ref<'logs' | 'guide'>('logs')
           :learning="vm.stats.value.learning"
           :completion-rate="vm.stats.value.completionRate"
           :tag-count="vm.stats.value.tagCount"
+          :selected-status="vm.selectedStatus.value"
+          @select-status="vm.selectStatusFilter"
         />
 
         <FilterBar
@@ -78,8 +81,9 @@ const activeTab = ref<'logs' | 'guide'>('logs')
           @reset="vm.resetFilters"
         />
 
-        <section class="workspace-grid">
+        <section class="workspace-grid" :class="{ 'focus-mode': isFocusMode }">
           <StudyLogList
+            v-if="!isFocusMode"
             :logs="vm.filteredLogs.value"
             :selected-id="vm.selectedLog.value?.id ?? null"
             :bookmarked-ids="vm.bookmarkedIds.value"
@@ -89,9 +93,11 @@ const activeTab = ref<'logs' | 'guide'>('logs')
           <StudyLogDetail
             :log="vm.selectedLog.value"
             :is-bookmarked="Boolean(vm.selectedLog.value && vm.bookmarkedIds.value.includes(vm.selectedLog.value.id))"
+            :is-focus-mode="isFocusMode"
             @change-status="vm.setStatus"
             @select-tag="vm.toggleTag"
             @toggle-bookmark="vm.toggleBookmark"
+            @toggle-focus="isFocusMode = !isFocusMode"
           />
         </section>
       </template>
