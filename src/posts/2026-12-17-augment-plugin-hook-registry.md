@@ -4,7 +4,7 @@ date: 2026-12-17
 category: Architecture
 tags: [Architecture, TypeScript, DesignPattern, Refactoring, GameEngine, OCP]
 summary: wow-augment-chess의 증강 분기를 onBattleStart / getExtraMoves / onMove / onCapture / onTurnStart 훅 레지스트리로 전환해 엔진 코어 수정 없이 신규 증강 3종을 확장한 사례 정리.
-status: completed
+status: mastered
 ---
 
 ## 1. 문제 상황: 증강이 늘어날수록 비대해지는 `engine.ts`
